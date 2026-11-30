@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Seal It brand — pulled from the live Shopify theme */
+@theme {
+  --color-seal: #01bf62;        /* primary green */
+  --color-seal-dark: #019a4f;
+  --color-seal-mint: #78d8a9;   /* inverse/mint */
+  --color-seal-tint: #e9f9f0;   /* soft green wash */
+  --color-ink: #0b0f0d;
+  --color-muted: #6b7570;
+  --color-line: #e6ebe8;
+  --color-warn: #f5a524;
+  --color-bad: #e5484d;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
+html, body { background: #f6f8f7; color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
