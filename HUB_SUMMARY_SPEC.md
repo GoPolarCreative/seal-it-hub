@@ -74,3 +74,13 @@ export async function GET(req: Request) {
 ```
 
 Then in the master hub's Vercel env vars, set `HUB_CREATORS_URL=https://<creator-hub-domain>` and redeploy.
+
+## Optional: `/api/hub/login` and `/api/hub/refresh`
+
+Same `x-hub-secret` check as the summary.
+
+- `GET /api/hub/login` → `{ "url": "https://<hub>/..." }` — a link that logs the master hub user
+  straight into this hub. "Open hub →" on the master hub uses it (via `/go/<hub-id>`).
+  The URL must start with the hub's base URL. If missing, "Open hub" just opens the hub's home page.
+- `POST /api/hub/refresh` → `{ "refreshed": true }` or `{ "skipped": true }` — pull fresh data now.
+  The overview calls it every time it opens, so the hub should skip if it refreshed recently.

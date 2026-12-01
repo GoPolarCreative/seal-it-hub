@@ -47,7 +47,7 @@ export default function HubCard({ hub, result, hero = false }: { hub: HubDef; re
           <div className="mt-auto flex items-center justify-between pt-5 text-xs text-muted">
             <span>Updated {timeAgo(result.data.updated_at)}</span>
             {result.data.link && result.data.link !== "#" && (
-              <a href={result.data.link} target="_blank" rel="noreferrer" className="font-medium text-seal-dark hover:underline">
+              <a href={result.demo ? result.data.link : `/go/${hub.id}`} target="_blank" rel="noreferrer" className="font-medium text-seal-dark hover:underline">
                 Open hub →
               </a>
             )}

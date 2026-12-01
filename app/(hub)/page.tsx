@@ -1,4 +1,5 @@
 import HubCard from "@/components/HubCard";
+import RefreshButton from "@/components/RefreshButton";
 import { fetchAllHubs } from "@/lib/hubs";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,10 @@ export default async function Overview() {
           <p className="text-sm font-medium text-seal-dark">{today}</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">{greeting()}, Chris 👋</h1>
         </div>
-        <p className="text-sm text-muted">{connected} of {hubs.length} hubs reporting</p>
+        <div className="flex items-center gap-3">
+          <p className="text-sm text-muted">{connected} of {hubs.length} hubs reporting</p>
+          <RefreshButton />
+        </div>
       </header>
 
       {/* Alerts — only shows when something needs attention */}

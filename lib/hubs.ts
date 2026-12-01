@@ -39,7 +39,7 @@ export async function fetchHub(hub: HubDef): Promise<HubResult> {
   try {
     const res = await fetch(`${base}/api/summary`, {
       headers: { "x-hub-secret": process.env.HUB_SECRET ?? "" },
-      next: { revalidate: 300 }, // cache 5 min
+      next: { revalidate: 300, tags: [hubTag(hub.id)] }, // cache 5 min, cleared after a refresh
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return { state: "offline", error: `HTTP ${res.status}` };
@@ -48,6 +48,28 @@ export async function fetchHub(hub: HubDef): Promise<HubResult> {
     return { state: "ok", data: { ...json, link: json.link || base } };
   } catch (e) {
     return { state: "offline", error: e instanceof Error ? e.message : "Unreachable" };
+  }
+}
+
+export const hubTag = (id: string) => `hub-${id}`;
+
+// Calls a hub's optional action endpoint: GET/POST {base}/api/hub/{action}
+// - "login"   → { url } one-time link that logs you straight in
+// - "refresh" → pulls fresh data inside that hub (may take a while)
+export async function callHubAction(hub: HubDef, action: "login" | "refresh", timeoutMs = 10000) {
+  const base = hubBaseUrl(hub);
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/api/hub/${action}`, {
+      method: action === "refresh" ? "POST" : "GET",
+      headers: { "x-hub-secret": process.env.HUB_SECRET ?? "" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return null; // hub doesn't support this action (yet)
+    return (await res.json()) as Record<string, unknown>;
+  } catch {
+    return null;
   }
 }
 
