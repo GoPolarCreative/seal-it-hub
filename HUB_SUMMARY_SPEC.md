@@ -1,6 +1,6 @@
 # Seal It Hub Summary Spec (v1)
 
-Every Seal It hub (Profit, Creators, Customer Service, Stock, Content…) exposes ONE endpoint
+Every Seal It hub (Profit, Stock, Customer Service, Creators, FB Ads, Google Ads, Email, Organic Social) exposes ONE endpoint
 the master hub reads. The master hub never touches a hub's database.
 
 ## Endpoint
@@ -30,7 +30,7 @@ the master hub reads. The master hub never touches a hub's database.
 
 | Field | Type | Rules |
 |---|---|---|
-| `hub` | string | Hub id: `profit`, `creators`, `customer-service`, `stock`, `content` |
+| `hub` | string | Hub id: `profit`, `stock`, `customer-service`, `creators`, `ads`, `google`, `email`, `social` |
 | `updated_at` | ISO string | When this data was calculated |
 | `status` | `good` / `warning` / `bad` | good = nothing to do, warning = have a look, bad = act today |
 | `headline` | string | One line. The single most important thing. |
@@ -74,6 +74,9 @@ export async function GET(req: Request) {
 ```
 
 Then in the master hub's Vercel env vars, set `HUB_CREATORS_URL=https://<creator-hub-domain>` and redeploy.
+
+Env var per hub id: `profit` → `HUB_PROFIT_URL`, `stock` → `HUB_STOCK_URL`, `customer-service` → `HUB_CS_URL`,
+`creators` → `HUB_CREATORS_URL`, `ads` → `HUB_ADS_URL`, `google` → `HUB_GOOGLE_URL`, `email` → `HUB_EMAIL_URL`, `social` → `HUB_SOCIAL_URL`.
 
 ## Optional: `/api/hub/login` and `/api/hub/refresh`
 

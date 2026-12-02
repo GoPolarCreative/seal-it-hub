@@ -9,14 +9,19 @@ export type HubDef = {
   tagline: string;
   icon: string;
   envUrl: string; // name of the env var holding the hub's base URL
+  envFallback?: string; // older env var name still honoured if envUrl is blank
 };
 
 export const HUBS: HubDef[] = [
   { id: "profit", name: "Profit", tagline: "Revenue, ad spend and profit", icon: "💰", envUrl: "HUB_PROFIT_URL" },
-  { id: "creators", name: "Creators", tagline: "Uploads and content testing", icon: "🎬", envUrl: "HUB_CREATORS_URL" },
-  { id: "customer-service", name: "Customer Service", tagline: "Open cases and troubleshoot videos", icon: "🛟", envUrl: "HUB_CS_URL" },
   { id: "stock", name: "Stock", tagline: "Inventory and reorder alerts", icon: "📦", envUrl: "HUB_STOCK_URL" },
-  { id: "content", name: "Content Performance", tagline: "Best and worst ads by creator", icon: "📈", envUrl: "HUB_CONTENT_URL" },
+  { id: "customer-service", name: "Customer Service", tagline: "Open cases and troubleshoot videos", icon: "🛟", envUrl: "HUB_CS_URL" },
+  { id: "creators", name: "Creators", tagline: "Uploads and content testing", icon: "🎬", envUrl: "HUB_CREATORS_URL" },
+  // HUB_CONTENT_URL was the old placeholder name; still read so an existing Vercel setting keeps working.
+  { id: "ads", name: "FB Ads", tagline: "Meta ads, angles and creatives", icon: "📣", envUrl: "HUB_ADS_URL", envFallback: "HUB_CONTENT_URL" },
+  { id: "google", name: "Google Ads", tagline: "Search, Shopping and PMax performance", icon: "🔎", envUrl: "HUB_GOOGLE_URL" },
+  { id: "email", name: "Email", tagline: "Klaviyo flows, campaigns and list health", icon: "✉️", envUrl: "HUB_EMAIL_URL" },
+  { id: "social", name: "Organic Social", tagline: "Instagram and Facebook posts", icon: "📱", envUrl: "HUB_SOCIAL_URL" },
 ];
 
 export function getHub(id: string) {
@@ -24,7 +29,7 @@ export function getHub(id: string) {
 }
 
 export function hubBaseUrl(hub: HubDef) {
-  const url = process.env[hub.envUrl]?.trim();
+  const url = process.env[hub.envUrl]?.trim() || (hub.envFallback ? process.env[hub.envFallback]?.trim() : "");
   return url ? url.replace(/\/+$/, "") : null;
 }
 
