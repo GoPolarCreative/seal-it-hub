@@ -34,12 +34,14 @@ export function hubBaseUrl(hub: HubDef) {
 }
 
 const DEMO = process.env.DEMO_MODE === "true";
+// Once any real hub URL is set this is a live install: a missing URL means "not connected", never sample data.
+const LIVE = HUBS.some((h) => hubBaseUrl(h));
 
 // Fetches one hub's summary. Never throws — a broken hub just shows "offline".
 export async function fetchHub(hub: HubDef): Promise<HubResult> {
   const base = hubBaseUrl(hub);
   if (!base) {
-    return DEMO ? { state: "ok", data: demoSummary(hub.id), demo: true } : { state: "not_connected" };
+    return DEMO && !LIVE ? { state: "ok", data: demoSummary(hub.id), demo: true } : { state: "not_connected" };
   }
   try {
     const res = await fetch(`${base}/api/summary`, {
