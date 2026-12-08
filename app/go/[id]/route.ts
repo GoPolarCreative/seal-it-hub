@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { callHubAction, getHub, hubBaseUrl } from "@/lib/hubs";
+import { callHubAction, getHub, hubBaseUrl, hubEnvUrl } from "@/lib/hubs";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!hub || !base) return NextResponse.redirect(new URL("/", req.url));
 
   const login = await callHubAction(hub, "login");
-  const url = typeof login?.url === "string" && login.url.startsWith(base) ? login.url : base;
+  const allowed = [base, hubEnvUrl(hub)].filter(Boolean) as string[];
+  const url = typeof login?.url === "string" && allowed.some((a) => login.url.startsWith(`${a}/`) || login.url === a) ? login.url : base;
   return NextResponse.redirect(url);
 }

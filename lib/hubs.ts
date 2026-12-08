@@ -10,27 +10,37 @@ export type HubDef = {
   icon: string;
   envUrl: string; // name of the env var holding the hub's base URL
   envFallback?: string; // older env var name still honoured if envUrl is blank
+  domain?: string; // public sealit.com.au address — used instead of a *.vercel.app env value
 };
 
 export const HUBS: HubDef[] = [
-  { id: "profit", name: "Profit", tagline: "Revenue, ad spend and profit", icon: "💰", envUrl: "HUB_PROFIT_URL" },
-  { id: "stock", name: "Stock", tagline: "Inventory and reorder alerts", icon: "📦", envUrl: "HUB_STOCK_URL" },
-  { id: "customer-service", name: "Customer Service", tagline: "Open cases and troubleshoot videos", icon: "🛟", envUrl: "HUB_CS_URL" },
-  { id: "creators", name: "Creators", tagline: "Uploads and content testing", icon: "🎬", envUrl: "HUB_CREATORS_URL" },
+  { id: "profit", name: "Profit", tagline: "Revenue, ad spend and profit", icon: "💰", domain: "https://profit.sealit.com.au", envUrl: "HUB_PROFIT_URL" },
+  { id: "stock", name: "Stock", tagline: "Inventory and reorder alerts", icon: "📦", domain: "https://stock.sealit.com.au", envUrl: "HUB_STOCK_URL" },
+  { id: "customer-service", name: "Customer Service", tagline: "Open cases and troubleshoot videos", icon: "🛟", domain: "https://cs.sealit.com.au", envUrl: "HUB_CS_URL" },
+  { id: "creators", name: "Creators", tagline: "Uploads and content testing", icon: "🎬", domain: "https://creator.sealit.com.au", envUrl: "HUB_CREATORS_URL" },
   // HUB_CONTENT_URL was the old placeholder name; still read so an existing Vercel setting keeps working.
-  { id: "ads", name: "FB Ads", tagline: "Meta ads, angles and creatives", icon: "📣", envUrl: "HUB_ADS_URL", envFallback: "HUB_CONTENT_URL" },
-  { id: "google", name: "Google Ads", tagline: "Search, Shopping and PMax performance", icon: "🔎", envUrl: "HUB_GOOGLE_URL" },
-  { id: "email", name: "Email", tagline: "Klaviyo flows, campaigns and list health", icon: "✉️", envUrl: "HUB_EMAIL_URL" },
-  { id: "social", name: "Organic Social", tagline: "Instagram and Facebook posts", icon: "📱", envUrl: "HUB_SOCIAL_URL" },
+  { id: "ads", name: "FB Ads", tagline: "Meta ads, angles and creatives", icon: "📣", domain: "https://ads.sealit.com.au", envUrl: "HUB_ADS_URL", envFallback: "HUB_CONTENT_URL" },
+  { id: "google", name: "Google Ads", tagline: "Search, Shopping and PMax performance", icon: "🔎", domain: "https://google.sealit.com.au", envUrl: "HUB_GOOGLE_URL" },
+  { id: "email", name: "Email", tagline: "Klaviyo flows, campaigns and list health", icon: "✉️", domain: "https://email.sealit.com.au", envUrl: "HUB_EMAIL_URL" },
+  { id: "social", name: "Organic Social", tagline: "Instagram and Facebook posts", icon: "📱", domain: "https://social.sealit.com.au", envUrl: "HUB_SOCIAL_URL" },
 ];
 
 export function getHub(id: string) {
   return HUBS.find((h) => h.id === id);
 }
 
-export function hubBaseUrl(hub: HubDef) {
+/** The env value as set (may be the *.vercel.app address) — a hub's login link may point there. */
+export function hubEnvUrl(hub: HubDef) {
   const url = process.env[hub.envUrl]?.trim() || (hub.envFallback ? process.env[hub.envFallback]?.trim() : "");
   return url ? url.replace(/\/+$/, "") : null;
+}
+
+export function hubBaseUrl(hub: HubDef) {
+  const url = process.env[hub.envUrl]?.trim() || (hub.envFallback ? process.env[hub.envFallback]?.trim() : "");
+  if (!url) return null;
+  // Hubs set up on their default Vercel address are reached (and opened) on their sealit.com.au subdomain.
+  if (hub.domain && /\.vercel\.app(\/|$)/i.test(url)) return hub.domain;
+  return url.replace(/\/+$/, "");
 }
 
 const DEMO = process.env.DEMO_MODE === "true";
