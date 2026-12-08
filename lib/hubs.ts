@@ -11,6 +11,7 @@ export type HubDef = {
   envUrl: string; // name of the env var holding the hub's base URL
   envFallback?: string; // older env var name still honoured if envUrl is blank
   domain?: string; // public sealit.com.au address — used instead of a *.vercel.app env value
+  domainIsDefault?: boolean; // connect to `domain` even when the env var isn't set
 };
 
 export const HUBS: HubDef[] = [
@@ -23,6 +24,7 @@ export const HUBS: HubDef[] = [
   { id: "google", name: "Google Ads", tagline: "Search, Shopping and PMax performance", icon: "🔎", domain: "https://google.sealit.com.au", envUrl: "HUB_GOOGLE_URL" },
   { id: "email", name: "Email", tagline: "Klaviyo flows, campaigns and list health", icon: "✉️", domain: "https://email.sealit.com.au", envUrl: "HUB_EMAIL_URL" },
   { id: "social", name: "Organic Social", tagline: "Instagram and Facebook posts", icon: "📱", domain: "https://social.sealit.com.au", envUrl: "HUB_SOCIAL_URL" },
+  { id: "seo", name: "SEO", tagline: "Rankings, keyword opportunities and AI readiness", icon: "🔍", domain: "https://seo.sealit.com.au", envUrl: "HUB_SEO_URL", domainIsDefault: true },
 ];
 
 export function getHub(id: string) {
@@ -36,7 +38,7 @@ export function hubEnvUrl(hub: HubDef) {
 }
 
 export function hubBaseUrl(hub: HubDef) {
-  const url = process.env[hub.envUrl]?.trim() || (hub.envFallback ? process.env[hub.envFallback]?.trim() : "");
+  const url = process.env[hub.envUrl]?.trim() || (hub.envFallback ? process.env[hub.envFallback]?.trim() : "") || (hub.domainIsDefault ? hub.domain : "");
   if (!url) return null;
   // Hubs set up on their default Vercel address are reached (and opened) on their sealit.com.au subdomain.
   if (hub.domain && /\.vercel\.app(\/|$)/i.test(url)) return hub.domain;
