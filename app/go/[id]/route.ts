@@ -14,6 +14,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const login = await callHubAction(hub, "login");
   const allowed = [base, hubEnvUrl(hub)].filter(Boolean) as string[];
   const link = typeof login?.url === "string" ? login.url : "";
-  const url = link && allowed.some((a) => link.startsWith(`${a}/`) || link === a) ? link : base;
+  const match = allowed.find((a) => link.startsWith(`${a}/`) || link === a);
+  // A hub that builds its link on its vercel.app address still opens on its sealit.com.au subdomain (same app, same token).
+  const url = match ? base + link.slice(match.length) : base;
   return NextResponse.redirect(url);
 }
