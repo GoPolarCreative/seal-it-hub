@@ -13,6 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const login = await callHubAction(hub, "login");
   const allowed = [base, hubEnvUrl(hub)].filter(Boolean) as string[];
-  const url = typeof login?.url === "string" && allowed.some((a) => login.url.startsWith(`${a}/`) || login.url === a) ? login.url : base;
+  const link = typeof login?.url === "string" ? login.url : "";
+  const url = link && allowed.some((a) => link.startsWith(`${a}/`) || link === a) ? link : base;
   return NextResponse.redirect(url);
 }
