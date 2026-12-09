@@ -75,11 +75,19 @@ export const hubTag = (id: string) => `hub-${id}`;
 // Calls a hub's optional action endpoint: GET/POST {base}/api/hub/{action}
 // - "login"   → { url } one-time link that logs you straight in
 // - "refresh" → pulls fresh data inside that hub (may take a while)
-export async function callHubAction(hub: HubDef, action: "login" | "refresh", timeoutMs = 10000) {
+export async function callHubAction(
+  hub: HubDef,
+  action: "login" | "refresh",
+  timeoutMs = 10000,
+  opts: { force?: boolean; wait?: boolean } = {}
+) {
   const base = hubBaseUrl(hub);
   if (!base) return null;
+  const qs = new URLSearchParams();
+  if (opts.force) qs.set("force", "1"); // skip the hub's "synced in the last 15 min" check
+  if (opts.wait) qs.set("wait", "1"); // answer only once the hub's sync has finished
   try {
-    const res = await fetch(`${base}/api/hub/${action}`, {
+    const res = await fetch(`${base}/api/hub/${action}${qs.size ? `?${qs}` : ""}`, {
       method: action === "refresh" ? "POST" : "GET",
       headers: { "x-hub-secret": process.env.HUB_SECRET ?? "" },
       cache: "no-store",
